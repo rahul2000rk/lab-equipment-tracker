@@ -12,7 +12,9 @@ label{display:block;font-size:12px;color:var(--mut);margin-bottom:10px}label inp
 .lc h1{margin:0;font-size:22px}.seg{display:flex;background:var(--bg);border-radius:9px;padding:3px;margin:16px 0}.seg button{flex:1;border:0;background:none;padding:7px;border-radius:7px;color:var(--mut);font:inherit;cursor:pointer}.seg .on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0002}
 .sh{display:grid;grid-template-columns:230px 1fr;min-height:100vh}aside{background:var(--side);color:#cfd8e6;padding:18px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
 .br{font-weight:700;color:#fff;font-size:16px;padding:6px 10px 18px}.nav{flex:1}.nav a{display:block;padding:9px 12px;border-radius:8px;cursor:pointer;color:#aab6c8;margin-bottom:2px}.nav a:hover{background:#ffffff12}.nav a.on{background:var(--pri);color:#fff}
-.ft2{border-top:1px solid #ffffff1f;padding-top:12px;display:grid;gap:8px}.ft2 small{color:#8795ab}.ft2 .btn{background:#ffffff0f;color:#dbe3ef;border-color:#ffffff1f}
+.ft2{border-top:1px solid #ffffff1f;padding-top:12px;display:grid;gap:8px}@media(min-width:801px){.mb,.sc{display:none}}
+.sc{display:none;position:fixed;inset:0;background:#0007;z-index:20}
+.ft2 small{color:#8795ab}.ft2 .btn{background:#ffffff0f;color:#dbe3ef;border-color:#ffffff1f}
 .live{width:8px;height:8px;border-radius:50%;background:#2fd18b;display:inline-block;margin-right:6px}
 main{padding:26px 30px;min-width:0}.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .tb{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}.tw{overflow-x:auto}
@@ -25,9 +27,10 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text
 #toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;opacity:0;transition:.2s;z-index:20}#toast.s{opacity:1}#toast.e{background:var(--bad);color:#fff}
 @media(max-width:800px){
 .sh{grid-template-columns:1fr}.g2c,.tb,.g2{grid-template-columns:1fr}
-aside{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px}
-.br{padding:0;font-size:15px;flex:1}.nav{order:3;width:100%;display:flex;gap:6px;overflow-x:auto}.nav a{white-space:nowrap;margin:0;padding:8px 12px}
-.ft2{display:flex;align-items:center;gap:8px;border:0;padding:0}.ft2>div{display:none}.ft2 .btn{padding:6px 10px;font-size:12px}
+.mb{display:flex;position:sticky;top:0;z-index:10;align-items:center;gap:12px;padding:10px 12px;background:var(--side);color:#fff}
+.hb{display:grid;place-items:center;width:40px;height:40px;border:1px solid #ffffff33;border-radius:10px;background:#ffffff14;color:#fff;cursor:pointer;padding:0}
+aside{position:fixed;top:0;left:0;bottom:0;width:270px;max-width:82vw;height:100%;z-index:30;transform:translateX(-105%);transition:transform .25s;box-shadow:4px 0 24px #0006;overflow-y:auto}
+body.mo aside{transform:none}body.mo .sc{display:block}.nav a{padding:12px}
 main{padding:14px 12px}.hd{flex-wrap:wrap;gap:10px}.hd>div{display:flex;gap:8px;flex-wrap:wrap}h2{font-size:19px}
 input,select{font-size:16px;min-height:40px}.btn{min-height:38px}.lc{width:92vw;padding:24px}.md{padding:18px}.ft .btn{flex:1}
 #toast{left:12px;right:12px;bottom:14px;text-align:center}.sts{grid-template-columns:1fr 1fr}.card{padding:8px}
@@ -50,20 +53,21 @@ const calB=d=>!d?'<span class=mut>—</span>':days(d)<0?`<span class="b bad">Ove
 const condB=c=>`<span class="b ${c=='Good'?'ok':c=='Need to Repair'?'bad':'warn'}">${esc(c||'—')}</span>`;
 const th=a=>'<thead><tr>'+a.map(x=>`<th>${x}</th>`).join('')+'</tr></thead>';
 const fld=(n,l,v='',t='text',r=0,x='')=>`<label>${l}<input name=${n} type=${t} value="${esc(v)}" ${r?'required':''} ${x}></label>`;
-function showLogin(){U=null;let role='user';$('#modal').innerHTML='';$('#app').innerHTML=`<div class=lg><form id=lf class=lc><h1>Lab Equipment Tracker</h1><div class=mut>R&amp;D · EDS Lab</div>
+function showLogin(){U=null;document.body.classList.remove('mo');let role='user';$('#modal').innerHTML='';$('#app').innerHTML=`<div class=lg><form id=lf class=lc><h1>Lab Equipment Tracker</h1><div class=mut>R&amp;D · EDS Lab</div>
 <div class=seg><button type=button class=on data-r=user>User</button><button type=button data-r=admin>Admin</button></div>
 <label>Username<input name=username required autofocus autocomplete=username></label><label>Password<input name=password type=password required autocomplete=current-password></label>
 <button class="btn p w">Sign in</button></form></div>`;
  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{role=b.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x==b))});
  $('#lf').onsubmit=async e=>{e.preventDefault();try{U=await api('login','POST',{...Object.fromEntries(new FormData(e.target)),portal:role});boot()}catch(x){toast(x.message,1)}}}
 const NAV={admin:[['dash','Dashboard'],['inv','Equipment'],['usr','Users'],['log','Activity']],user:[['mine','My Equipment'],['all','All Equipment']]};
-function boot(){const nav=NAV[U.admin?'admin':'user'];$('#app').innerHTML=`<div class=sh><aside><div class=br>Lab Equipment Tracker</div><nav class=nav>${nav.map(([p,l])=>`<a data-p=${p} onclick="go('${p}')">${l}</a>`).join('')}</nav>
+function boot(){const nav=NAV[U.admin?'admin':'user'];$('#app').innerHTML=`<div class=sh><header class=mb><button class=hb onclick="tog()" aria-label="Menu"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b>Lab Equipment Tracker</b></header><div class=sc onclick="tog()"></div><aside><div class=br>Lab Equipment Tracker</div><nav class=nav>${nav.map(([p,l])=>`<a data-p=${p} onclick="go('${p}')">${l}</a>`).join('')}</nav>
 <div class=ft2><div><b>${esc(U.name)}</b><br><small>${U.admin?'Administrator':'User'}${U.emp_id?' · '+esc(U.emp_id):''}</small></div><div><span class=live></span><small>Live sync</small></div><button class=btn onclick="pwForm()">Change password</button><button class=btn onclick="out()">Sign out</button></div></aside><main id=main></main></div>`;
  refresh().then(()=>{go(nav[0][0]);if(U.must_change)pwForm(1)})}
 async function out(){await api('logout','POST').catch(()=>{});showLogin()}
 async function refresh(){const[v,e]=await Promise.all([api('version'),api('equipment')]);ver=v.v;EQ=e;if(U.admin)[USERS,LOG]=await Promise.all([api('users'),api('log')]);draw()}
 setInterval(async()=>{if(!U)return;try{const v=await api('version');if(v.v!=ver)await refresh()}catch(x){}},4000);
-function go(p){page=p;F={q:'',cat:'',st:''};document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.p==p));$('#main').innerHTML=SH[p]();draw()}
+const tog=()=>document.body.classList.toggle('mo');
+function go(p){document.body.classList.remove('mo');page=p;F={q:'',cat:'',st:''};document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.p==p));$('#main').innerHTML=SH[p]();draw()}
 function draw(){D[page]&&D[page]();lab()}
 function lab(){const t=$('#t');if(!t)return;const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=h[i]||''))}
 const tb=()=>`<div class=tb><input placeholder="Search ID, name, make, serial, holder…" oninput="F.q=this.value;draw()" value="${esc(F.q)}"><select onchange="F.cat=this.value;draw()"><option value="">All categories${[...new Set(EQ.map(e=>e.category))].sort().map(c=>`<option>${esc(c)}`).join('')}</select><select onchange="F.st=this.value;draw()"><option value="">Any status<option>Available<option>Checked out</select></div>`;
