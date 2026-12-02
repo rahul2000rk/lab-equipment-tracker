@@ -29,7 +29,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text
 .sh{display:block}.g2c,.tb,.g2{grid-template-columns:1fr}
 .mb{display:flex;position:sticky;top:0;z-index:10;align-items:center;gap:12px;height:56px;flex:none;padding:0 12px;background:var(--side);color:#fff}
 .hb{display:grid;place-items:center;width:40px;height:40px;border:1px solid #ffffff33;border-radius:10px;background:#ffffff14;color:#fff;cursor:pointer;padding:0}
-aside{position:fixed;top:0;left:0;bottom:0;width:270px;max-width:82vw;height:100%;z-index:30;transform:translateX(-105%);transition:transform .25s;box-shadow:4px 0 24px #0006;overflow-y:auto}
+aside{position:fixed;top:0;left:0;bottom:0;width:270px;max-width:82vw;height:100%;height:100dvh;z-index:30;transform:translateX(-105%);transition:transform .25s;box-shadow:4px 0 24px #0006;overflow-y:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 body.mo aside{transform:none}body.mo .sc{display:block}.nav a{padding:12px}
 main{padding:14px 12px}.hd{flex-wrap:wrap;gap:10px}.hd>div{display:flex;gap:8px;flex-wrap:wrap}h2{font-size:19px}
 input,select{font-size:16px;min-height:40px}.btn{min-height:38px}.lc{width:92vw;padding:24px}.md{padding:18px}.ft .btn{flex:1}
@@ -39,7 +39,7 @@ input,select{font-size:16px;min-height:40px}.btn{min-height:38px}.lc{width:92vw;
 #t td{display:flex;justify-content:space-between;gap:14px;border:0;padding:6px 0;text-align:right}
 #t td::before{content:attr(data-label);color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em;text-align:left;flex:0 0 38%}
 #t td[data-label=""]::before,#t td[colspan]::before{display:none}#t td[colspan]{justify-content:center}
-#t td.ac{flex-wrap:wrap;justify-content:flex-end;gap:6px;padding-top:10px}#t td.ac .btn{margin:0;padding:8px 12px;font-size:13px}
+#t td .w{min-width:0;overflow-wrap:anywhere}#t td.ac{flex-wrap:wrap;justify-content:flex-end;gap:6px;padding-top:10px}#t td.ac .btn{margin:0;padding:8px 12px;font-size:13px}
 }
 </style></head><body><div id="app"></div><div id="modal"></div><div id="toast"></div>
 <script>
@@ -53,23 +53,23 @@ const calB=d=>!d?'<span class=mut>—</span>':days(d)<0?`<span class="b bad">Ove
 const condB=c=>`<span class="b ${c=='Good'?'ok':c=='Need to Repair'?'bad':'warn'}">${esc(c||'—')}</span>`;
 const th=a=>'<thead><tr>'+a.map(x=>`<th>${x}</th>`).join('')+'</tr></thead>';
 const fld=(n,l,v='',t='text',r=0,x='')=>`<label>${l}<input name=${n} type=${t} value="${esc(v)}" ${r?'required':''} ${x}></label>`;
-function showLogin(){U=null;document.body.classList.remove('mo');let role='user';$('#modal').innerHTML='';$('#app').innerHTML=`<div class=lg><form id=lf class=lc><h1>Lab Equipment Tracker</h1><div class=mut>R&amp;D · EDS Lab</div>
+function showLogin(){U=null;page='';document.body.classList.remove('mo');let role='user';$('#modal').innerHTML='';$('#app').innerHTML=`<div class=lg><form id=lf class=lc><h1>Lab Equipment Tracker</h1><div class=mut>R&amp;D · EDS Lab</div>
 <div class=seg><button type=button class=on data-r=user>User</button><button type=button data-r=admin>Admin</button></div>
 <label>Username<input name=username required autofocus autocomplete=username></label><label>Password<input name=password type=password required autocomplete=current-password></label>
 <button class="btn p w">Sign in</button></form></div>`;
  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{role=b.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x==b))});
  $('#lf').onsubmit=async e=>{e.preventDefault();try{U=await api('login','POST',{...Object.fromEntries(new FormData(e.target)),portal:role});boot()}catch(x){toast(x.message,1)}}}
 const NAV={admin:[['dash','Dashboard'],['inv','Equipment'],['usr','Users'],['log','Activity']],user:[['mine','My Equipment'],['all','All Equipment']]};
-function boot(){const nav=NAV[U.admin?'admin':'user'];$('#app').innerHTML=`<div class=sh><header class=mb><button class=hb onclick="tog()" aria-label="Menu"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b>Lab Equipment Tracker</b></header><div class=sc onclick="tog()"></div><aside><div class=br>Lab Equipment Tracker</div><nav class=nav>${nav.map(([p,l])=>`<a data-p=${p} onclick="go('${p}')">${l}</a>`).join('')}</nav>
+function boot(){page='';const nav=NAV[U.admin?'admin':'user'];$('#app').innerHTML=`<div class=sh><header class=mb><button class=hb onclick="tog()" aria-label="Menu"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b>Lab Equipment Tracker</b></header><div class=sc onclick="tog()"></div><aside><div class=br>Lab Equipment Tracker</div><nav class=nav>${nav.map(([p,l])=>`<a data-p=${p} onclick="go('${p}')">${l}</a>`).join('')}</nav>
 <div class=ft2><div><b>${esc(U.name)}</b><br><small>${U.admin?'Administrator':'User'}${U.emp_id?' · '+esc(U.emp_id):''}</small></div><div><span class=live></span><small>Live sync</small></div><button class=btn onclick="pwForm()">Change password</button><button class=btn onclick="out()">Sign out</button></div></aside><main id=main></main></div>`;
  refresh().catch(x=>toast(x.message,1)).finally(()=>{go(nav[0][0]);if(U.must_change)pwForm(1)})}
-async function out(){await api('logout','POST').catch(()=>{});showLogin()}
+async function out(){document.body.classList.remove('mo');try{await Promise.race([api('logout','POST'),new Promise(r=>setTimeout(r,3000))])}catch(e){}showLogin()}
 async function refresh(){const[v,e]=await Promise.all([api('version'),api('equipment')]);ver=v.v;EQ=e;if(U.admin)[USERS,LOG]=await Promise.all([api('users'),api('log')]);draw()}
 setInterval(async()=>{if(!U)return;try{const v=await api('version');if(v.v!=ver)await refresh()}catch(x){}},4000);
 const tog=()=>document.body.classList.toggle('mo');
 function go(p){document.body.classList.remove('mo');page=p;F={q:'',cat:'',st:''};document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.p==p));$('#main').innerHTML=SH[p]();draw()}
-function draw(){D[page]&&D[page]();lab()}
-function lab(){const t=$('#t');if(!t)return;const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=h[i]||''))}
+function draw(){if(!page||!U||!$('#main'))return;try{D[page]&&D[page]();lab()}catch(e){console.error(e)}}
+function lab(){const t=$('#t');if(!t)return;const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>{c.dataset.label=h[i]||'';if(!c.classList.contains('ac')&&c.colSpan<2&&!c.firstElementChild?.matches?.('span.w'))c.innerHTML='<span class=w>'+c.innerHTML+'</span>'}))}
 const tb=()=>`<div class=tb><input placeholder="Search ID, name, make, serial, holder…" oninput="F.q=this.value;draw()" value="${esc(F.q)}"><select onchange="F.cat=this.value;draw()"><option value="">All categories${[...new Set(EQ.map(e=>e.category))].sort().map(c=>`<option>${esc(c)}`).join('')}</select><select onchange="F.st=this.value;draw()"><option value="">Any status<option>Available<option>Checked out</select></div>`;
 const tbl=`<div class=card><div class=tw><table id=t></table></div></div>`;
 const filt=l=>{const q=F.q.toLowerCase();return l.filter(e=>(!F.cat||e.category==F.cat)&&(!F.st||e.status==F.st)&&(!q||[e.tag,e.name,e.make,e.model,e.serial,e.holder,e.remarks].join(' ').toLowerCase().includes(q)))};
