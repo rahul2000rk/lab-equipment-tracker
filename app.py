@@ -109,6 +109,7 @@ def login():
         FAILS[key] = (n + 1, time.time()); return jsonify(error='Invalid username or password'), 401
     FAILS.pop(key, None)
     if j.get('portal') == 'admin' and u['role'] != 'admin': return jsonify(error='This account has no admin access'), 403
+    if j.get('portal') != 'admin' and u['role'] == 'admin': return jsonify(error='This is an admin account. Use the Admin tab to sign in'), 403
     session['uid'], session['portal'] = u['id'], ('admin' if j.get('portal') == 'admin' else 'user')
     u['admin'] = session['portal'] == 'admin'; return jsonify(prof(u))
 @app.post('/api/logout')
