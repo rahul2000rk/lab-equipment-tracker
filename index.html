@@ -23,11 +23,11 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text
 .b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}.pri{background:var(--pri);color:#fff}.gray{background:var(--line);color:var(--mut)}
 .sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}.s{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.s b{font-size:26px;display:block}.s span{color:var(--mut);font-size:12px}
 .g2c{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.chip{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin:2px;font-size:12px}
-.ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:9;padding:16px}.md{background:var(--card);border-radius:14px;padding:24px;width:min(640px,100%);max-height:92vh;overflow:auto}.md h3{margin:0 0 14px}.ft{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-#toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;opacity:0;transition:.2s;z-index:20}#toast.s{opacity:1}#toast.e{background:var(--bad);color:#fff}
+.ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:50;padding:16px;overflow-y:auto}.md{background:var(--card);border-radius:14px;padding:24px;width:min(640px,100%);max-height:92vh;max-height:92dvh;overflow:auto}.md h3{margin:0 0 14px}.ft{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+#toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;opacity:0;transition:.2s;z-index:60}#toast.s{opacity:1}#toast.e{background:var(--bad);color:#fff}
 @media(max-width:800px){
-.sh{grid-template-columns:1fr}.g2c,.tb,.g2{grid-template-columns:1fr}
-.mb{display:flex;position:sticky;top:0;z-index:10;align-items:center;gap:12px;padding:10px 12px;background:var(--side);color:#fff}
+.sh{display:block}.g2c,.tb,.g2{grid-template-columns:1fr}
+.mb{display:flex;position:sticky;top:0;z-index:10;align-items:center;gap:12px;height:56px;flex:none;padding:0 12px;background:var(--side);color:#fff}
 .hb{display:grid;place-items:center;width:40px;height:40px;border:1px solid #ffffff33;border-radius:10px;background:#ffffff14;color:#fff;cursor:pointer;padding:0}
 aside{position:fixed;top:0;left:0;bottom:0;width:270px;max-width:82vw;height:100%;z-index:30;transform:translateX(-105%);transition:transform .25s;box-shadow:4px 0 24px #0006;overflow-y:auto}
 body.mo aside{transform:none}body.mo .sc{display:block}.nav a{padding:12px}
@@ -62,7 +62,7 @@ function showLogin(){U=null;document.body.classList.remove('mo');let role='user'
 const NAV={admin:[['dash','Dashboard'],['inv','Equipment'],['usr','Users'],['log','Activity']],user:[['mine','My Equipment'],['all','All Equipment']]};
 function boot(){const nav=NAV[U.admin?'admin':'user'];$('#app').innerHTML=`<div class=sh><header class=mb><button class=hb onclick="tog()" aria-label="Menu"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b>Lab Equipment Tracker</b></header><div class=sc onclick="tog()"></div><aside><div class=br>Lab Equipment Tracker</div><nav class=nav>${nav.map(([p,l])=>`<a data-p=${p} onclick="go('${p}')">${l}</a>`).join('')}</nav>
 <div class=ft2><div><b>${esc(U.name)}</b><br><small>${U.admin?'Administrator':'User'}${U.emp_id?' · '+esc(U.emp_id):''}</small></div><div><span class=live></span><small>Live sync</small></div><button class=btn onclick="pwForm()">Change password</button><button class=btn onclick="out()">Sign out</button></div></aside><main id=main></main></div>`;
- refresh().then(()=>{go(nav[0][0]);if(U.must_change)pwForm(1)})}
+ refresh().catch(x=>toast(x.message,1)).finally(()=>{go(nav[0][0]);if(U.must_change)pwForm(1)})}
 async function out(){await api('logout','POST').catch(()=>{});showLogin()}
 async function refresh(){const[v,e]=await Promise.all([api('version'),api('equipment')]);ver=v.v;EQ=e;if(U.admin)[USERS,LOG]=await Promise.all([api('users'),api('log')]);draw()}
 setInterval(async()=>{if(!U)return;try{const v=await api('version');if(v.v!=ver)await refresh()}catch(x){}},4000);
@@ -88,7 +88,7 @@ D.inv=()=>{const l=filt(EQ);$('#t').innerHTML=th(['ID','Equipment','Make / Model
 <td class=ac>${e.holder?`<button class=btn data-a=ret data-id=${e.id}>Return</button>`:''}<button class=btn data-a=asg data-id=${e.id}>Assign</button><button class=btn data-a=edit data-id=${e.id}>Edit</button><button class="btn d" data-a=del data-id=${e.id}>Remove</button></td></tr>`).join('')||empty(8,'No equipment found.'))+'</tbody>'};
 SH.usr=()=>`<div class=hd><h2>Users</h2><button class="btn p" onclick="userForm()">+ Add user</button></div>${tbl}`;
 D.usr=()=>{$('#t').innerHTML=th(['Name','Username','Employee ID','Role','Holding','Status',''])+'<tbody>'+USERS.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.username)}</td><td>${esc(u.emp_id)}</td><td>${u.role}</td><td>${u.held}</td><td>${u.active?'<span class="b ok">Active</span>':'<span class="b gray">Inactive</span>'}</td>
-<td class=ac><button class=btn data-a=ures data-id=${u.id}>Reset password</button><button class=btn data-a=utog data-id=${u.id}>${u.active?'Deactivate':'Activate'}</button></td></tr>`).join('')+'</tbody>'};
+<td class=ac><button class=btn data-a=ures data-id=${u.id}>Reset password</button><button class=btn data-a=utog data-id=${u.id}>${u.active?'Deactivate':'Activate'}</button><button class="btn d" data-a=udel data-id=${u.id}>Delete</button></td></tr>`).join('')+'</tbody>'};
 SH.log=()=>`<div class=hd><h2>Activity</h2></div>${tbl}`;
 D.log=()=>{$('#t').innerHTML=th(['Time','By','Action','Item','Detail'])+'<tbody>'+(LOG.map(l=>`<tr><td class=mut>${esc(l.ts)}</td><td>${esc(l.actor)}</td><td><span class="b gray">${esc(l.action)}</span></td><td>${l.tag?`<b>${esc(l.tag)}</b> <small>${esc(l.name)}</small>`:''}</td><td>${esc(l.target)}</td></tr>`).join('')||empty(5,'No activity yet.'))+'</tbody>'};
 // ---- user
@@ -107,6 +107,7 @@ async function act(a,id){const e=EQ.find(x=>x.id==id),u=USERS.find(x=>x.id==id);
  else if(a=='del'){if(!confirm(`Remove ${e.tag} – ${e.name} from the inventory?`))return;await api('equipment/'+id,'DELETE');toast('Equipment removed')}
  else if(a=='edit')return eqForm(e);else if(a=='asg')return asgForm(e);
  else if(a=='ures')return modal('Reset password – '+esc(u.name),fld('password','Temporary password (6+ chars)','','text',1)+'<small>User must change it at next sign-in.</small>','Reset',d=>api('users/'+id,'PUT',d).then(()=>toast('Password reset')));
+ else if(a=='udel'){if(!confirm(`Permanently delete user ${u.name}?`))return;await api('users/'+id,'DELETE');toast('User deleted')}
  else if(a=='utog'){await api('users/'+id,'PUT',{active:!u.active});toast('Updated')}
  await refresh()}catch(x){toast(x.message,1)}}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset.id)});

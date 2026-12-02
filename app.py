@@ -215,6 +215,14 @@ def user_put(i):
         if len(j['password']) < 6: return jsonify(error='Password needs at least 6 characters'), 400
         db().execute('UPDATE users SET pw=?, must_change=1 WHERE id=?', (generate_password_hash(j['password']), i))
     commit('USER-EDIT', None, u['name']); return jsonify(ok=1)
+@app.delete('/api/users/<int:i>')
+@auth(1)
+def user_del(i):
+    u = one('SELECT * FROM users WHERE id=?', (i,))
+    if not u: return jsonify(error='Not found'), 404
+    if i == g.u['id']: return jsonify(error="You can't delete yourself"), 400
+    if one('SELECT 1 FROM equipment WHERE holder_id=?', (i,)): return jsonify(error='User still holds equipment. Return or reassign it first'), 409
+    db().execute('DELETE FROM users WHERE id=?', (i,)); commit('USER-DELETE', None, u['name']); return jsonify(ok=1)
 @app.get('/api/log')
 @auth(1)
 def logs(): return jsonify(rows('SELECT * FROM log ORDER BY id DESC LIMIT 500'))
